@@ -567,8 +567,20 @@ const _SOLVE_BOOL = "== compares and gives true or false; build an equation with
 solve(b::Bool, x; kws...) = throw(ArgumentError("solve: got $b, not an equation: $_SOLVE_BOOL"))
 solve(bs::AbstractVector{Bool}, x; kws...) = throw(ArgumentError("solve: got $bs, not equations: $_SOLVE_BOOL"))
 solve(bs::AbstractVector{Bool}, x::Union{AbstractVector,Tuple}; kws...) = throw(ArgumentError("solve: got $bs, not equations: $_SOLVE_BOOL"))
-solve(ex::Sym, x::Sym) = throw(ArgumentError(
+solve(ex::Sym, x::Sym; kws...) = throw(ArgumentError(
     "solve needs an equation, e.g. solve($ex ~ 0, $x); an expression is not taken to mean \"= 0\""))
+# no unknowns: an error listing the symbols, to copy into the call (they are not guessed:
+# x ~ a*y has a different answer for each choice); without a method these reached
+# CommonSolve's solve(args...) and failed in init
+_symbols_here(es) = "[" * join(sort!(unique!(string.(Sym[s for e in es for s in free_symbols(e)]))), ", ") * "]"
+solve(eq::Relation; kws...) = throw(ArgumentError("solve needs the unknowns: solve(eq, x) for one equation, " *
+    "solve(eqs, [x, y]) for a system. The symbols here are $(_symbols_here((eq.lhs - eq.rhs,)))"))
+solve(eqs::Union{AbstractVector{<:Relation},Tuple{Vararg{Relation}}}; kws...) = throw(ArgumentError(
+    "solve needs the unknowns: solve(eqs, [x, y]) for a system. The symbols here are " *
+    _symbols_here([e.lhs - e.rhs for e in eqs])))
+solve(ex::Sym; kws...) = throw(ArgumentError("solve needs an equation and its unknowns, e.g. solve($ex ~ 0, x); " *
+    "an expression is not taken to mean \"= 0\". The symbols here are $(_symbols_here((ex,)))"))
+solve(b::Union{Bool,AbstractVector{Bool}}; kws...) = throw(ArgumentError("solve: got $b, not an equation: $_SOLVE_BOOL"))
 
 # a product is zero where one of its factors is: solved factor by factor, a power b^p
 # through its base (exp(x) has none). The candidates are checked in the whole equation
