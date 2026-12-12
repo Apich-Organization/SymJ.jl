@@ -137,22 +137,27 @@ function solve(eqs::AbstractVector{<:Relation}, vars::Union{AbstractVector,Tuple
         end
         # integer unknowns in a polynomial equation that is not linear: its integer
         # solutions (Diophantine; diophantine.jl)
-        if all(v -> _isnamed(v) && get(A.dom, v, _CR) <= _ZR, vs) && !_islinear(eqs, vs)
-            rz = _diophantine(eqs, vs, A)
-            rz === nothing || return rz
-        end
-        r = with(() -> solve(eqs, vars), _SYSTEM_ASSUME => A)
         # (a family in free unknowns narrowed by their facts first: a1 + b1 = 0 with a1, b1 > 0
-        # has none; SymPy #12932, #12546)
+        # has none; SymPy #12932, #12546; an integer family bounded by them is its points:
+        # x + y = 10 with x, y > 0)
         function keep(sols)
             sols isa AbstractVector || return sols
             out = similar(sols, 0)
             for s in sols
                 t = s isa AbstractDict ? _family_narrow(s, vs, A) : s
-                t === nothing || (t isa AbstractDict && !_system_sol_ok(t, vs, A)) || push!(out, t)
+                t isa AbstractDict && (t = _int_enumerate(t, vs, A))
+                ts = t isa AbstractVector ? t : (t,)
+                for u in ts
+                    u === nothing || (u isa AbstractDict && !_system_sol_ok(u, vs, A)) || push!(out, u)
+                end
             end
             out
         end
+        if all(v -> _isnamed(v) && get(A.dom, v, _CR) <= _ZR, vs) && !_islinear(eqs, vs)
+            rz = _diophantine(eqs, vs, A)
+            rz === nothing || return keep(rz)
+        end
+        r = with(() -> solve(eqs, vars), _SYSTEM_ASSUME => A)
         keepz(sols) = _dio_check_families(keep(sols), vs, A)
         try
             return r isa Cases ? _map_cases(keepz, r) : keepz(r)
