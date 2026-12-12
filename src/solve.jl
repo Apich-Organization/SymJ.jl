@@ -131,7 +131,11 @@ free (`c = ±1`) or in the residue classes mod `c` where `c` divides `G`; `x² +
 gives the Pythagorean triples; a sum of even powers with positive coefficients
 (`x² + y² + z² = 50`, `x⁴ + y⁴ = 97`) has finitely many solutions, found by a search.
 Other nonlinear equations in integer unknowns are an error (their real solutions would not
-be integer ones).
+be integer ones). Facts that bound the unknowns (`x ≫ 0`, `y ≦ 9`) narrow a family whose
+values are polynomials in its parameters to its points, when there are finitely many:
+`solve([x + y ~ 10], [x, y]; assume = (x ∈ ℤ, y ∈ ℤ, x ≫ 0, y ≫ 0))` gives the nine pairs
+`(1, 9), …, (9, 1)`. Facts filter the points of every kind (`x^2 + y^2 ~ 25` with
+`x ≫ 0, y ≫ 0` is `(3, 4)` and `(4, 3)`).
 
 ```julia
 solve([x*y ~ 6], [x, y]; assume = (x ∈ ℤ, y ∈ ℤ))           # the 8 divisor pairs

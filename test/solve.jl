@@ -879,6 +879,19 @@ end
                for s in pyth, m in -6:6, n in -6:6, k in -12:12)
     @test (20, 21, 29) in trip
     @test (-21, 20, -29) in trip
+    # facts that bound the unknowns: the points of the family; the facts filter points too
+    pos(vs...) = (Z2..., (v ≫ 0 for v in vs)...)
+    pts(r, vs) = sort([Tuple(Int(s[v]) for v in vs) for s in r])
+    @test pts(solve([x + y ~ 10], [x, y]; assume = pos(x, y)), [x, y]) == [(k, 10 - k) for k in 1:9]
+    @test pts(solve([3x + 5y ~ 100], [x, y]; assume = pos(x, y)), [x, y]) == [(5k, 20 - 3k) for k in 1:6]
+    @test isempty(solve([3x + 5y ~ 7], [x, y]; assume = pos(x, y)))
+    @test solve([x + y ~ 10], [x, y]; assume = pos(x)) == [Dict(x => 10 - y, y => y)]    # one-sided: the family
+    @test pts(solve([x^2 + y^2 ~ 25], [x, y]; assume = pos(x, y)), [x, y]) == [(3, 4), (4, 3)]
+    @test pts(solve([x * y ~ 6], [x, y]; assume = pos(x)), [x, y]) == [(1, 6), (2, 3), (3, 2), (6, 1)]
+    @test pts(solve([y^2 + x ~ 6], [x, y]; assume = pos(x)), [x, y]) == [(2, -2), (2, 2), (5, -1), (5, 1), (6, 0)]
+    @test pts(solve([x + y + z ~ 10], [x, y, z]; assume = (pos(x, y)..., z ∈ ℤ, z ≫ 0)), [x, y, z]) ==
+          sort([(a, b, 10 - a - b) for a in 1:8 for b in 1:(9 - a)])
+    @test pts(solve([x + y ~ 10], [x, y]; assume = (pos(x, y)..., x ≦ 3)), [x, y]) == [(1, 9), (2, 8), (3, 7)]
     # other nonlinear equations in integer unknowns: an error, not the real solutions
     @test_throws ArgumentError solve([x^3 + y^3 ~ 9], [x, y]; assume = Z2)
     @test_throws ArgumentError solve([x^2 + y^2 ~ 25, x + y ~ z], [x, y, z]; assume = (Z2..., z ∈ ℤ))

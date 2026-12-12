@@ -500,3 +500,142 @@ function _dio_pell_families(D, K, a, b, d, β)
     end
     out
 end
+
+## integer families narrowed by the facts: the points, when finitely many
+
+# A family of integer unknowns (values polynomial in integer parameters: free unknowns or
+# C1, C2, …) against the sets the facts give the unknowns (x ≫ 0, 0 ≦ y ≦ 9): the points,
+# when the parameters are bounded and there are at most _DIO_MAX_SEARCH of them; [] when
+# none; else the family. x + y = 10 with x, y > 0 is (1, 9), …, (9, 1).
+function _int_enumerate(s::AbstractDict, vars::Vector{Sym}, A)
+    all(v -> get(A.dom, v, _CR) <= _ZR, vars) || return s
+    any(v -> haskey(A.sets, v), vars) || return s
+    vals = Dict{Sym,Sym}(v => Sym(get(s, v, v)) for v in vars)
+    isfree(q) = any(v -> _eq(q, v) && _eq(vals[v], v), vars) || occursin(r"^C\d+$", string(q))
+    P = Sym[]
+    for w in values(vals), q in _named(w)
+        isfree(q) || return s                          # (another symbol: a parameter)
+        any(p -> _eq(p, q), P) || push!(P, q)
+    end
+    isempty(P) && return s
+    all(w -> all(p -> _ispoly_in(w, p), P), values(vals)) || return s
+    pts = length(P) == 1 ? _int_points1(vals, vars, only(P), A) : _int_pointsk(vals, vars, P, A)
+    pts === nothing && return s
+    T = typeof(s)
+    out = T[]
+    for pt in pts
+        d = T(k => expand(subs(vals[k], (P[i] => Sym(pt[i]) for i in eachindex(P))...)) for k in vars)
+        _system_sol_ok(d, vars, A) && push!(out, d)
+    end
+    out
+end
+
+# one parameter p: the set where every unknown's value is in its set, through _set_where;
+# the integers in it when bounded (nothing when not, or when a set can't be found)
+function _int_points1(vals, vars, p::Sym, A)
+    T = SymSet([SymInterval(nothing, nothing, false, false)], p)
+    for v in vars
+        S = get(A.sets, v, nothing)
+        w = vals[v]
+        (S === nothing || !has(w, p)) && continue
+        U = try
+            reduce(union, (_set_where(w, I, p) for I in S.intervals); init = SymSet(SymInterval[], p))
+        catch err
+            err isa ArgumentError || rethrow()
+            return nothing
+        end
+        T = intersect(T, U)
+    end
+    isempty(T.intervals) && return Vector{BigInt}[]
+    all(I -> I.lo !== nothing && I.hi !== nothing, T.intervals) || return nothing
+    pts = Vector{BigInt}[]
+    for I in T.intervals
+        lo, hi = ceil(BigInt, I.lo), floor(BigInt, I.hi)
+        hi - lo + length(pts) > _DIO_MAX_SEARCH && return nothing
+        for n in lo:hi
+            Sym(n) in T && push!(pts, [n])
+        end
+    end
+    pts
+end
+
+# several parameters, every value affine: the facts as a·p ≤ b (or <), each parameter's
+# range by Fourier–Motzkin elimination of the later ones, the points by a search within
+# them (nothing when a range is unbounded, a value not affine, a set not one interval)
+function _int_pointsk(vals, vars, P::Vector{Sym}, A)
+    k = length(P)
+    cons = Tuple{Vector{Rational{BigInt}},Rational{BigInt},Bool}[]      # (a, b, strict)
+    for v in vars
+        S = get(A.sets, v, nothing)
+        S === nothing && continue
+        length(S.intervals) == 1 || return nothing
+        I = only(S.intervals)
+        w = vals[v]
+        w0 = subs(w, (p => ZERO for p in P)...)
+        cs = [subs(w, (q => (_eq(q, p) ? ONE : ZERO) for q in P)...) - w0 for p in P]
+        iszero(expand(w - w0 - sum(c * p for (c, p) in zip(cs, P)))) || return nothing
+        all(c -> c.kind == NUMBER && _isrational(c, Assumptions()) === true, [w0; cs]) || return nothing
+        a = Rational{BigInt}[_rat(c.num) for c in cs]
+        c0 = _rat(w0.num)
+        for (e, upper, closed) in ((I.hi, true, I.rclosed), (I.lo, false, I.lclosed))
+            e === nothing && continue
+            (e.kind == NUMBER && _isrational(e, Assumptions()) === true) || return nothing
+            b = _rat(e.num) - c0
+            upper ? push!(cons, (a, b, !closed)) : push!(cons, (-a, -b, !closed))   # a·p ≤ b
+        end
+    end
+    # the systems with p_(j+1), …, p_k eliminated, j = k down to 1
+    sys = Vector{typeof(cons)}(undef, k)
+    sys[k] = cons
+    for j in k:-1:2
+        cur = sys[j]
+        pos = [c for c in cur if c[1][j] > 0]
+        neg = [c for c in cur if c[1][j] < 0]
+        nxt = [c for c in cur if iszero(c[1][j])]
+        length(pos) * length(neg) > 10^4 && return nothing
+        for (a1, b1, s1) in pos, (a2, b2, s2) in neg
+            λ, μ = -a2[j], a1[j]
+            push!(nxt, (λ .* a1 .+ μ .* a2, λ * b1 + μ * b2, s1 || s2))
+        end
+        sys[j - 1] = nxt
+    end
+    # p_j's bounds given p_1, …, p_(j-1): from sys[j], its other entries fixed
+    function range_of(j, fixed)
+        lo, hi = nothing, nothing
+        for (a, b, st) in sys[j]
+            iszero(a[j]) && continue
+            any(i -> i > j && !iszero(a[i]), eachindex(a)) && continue
+            r = (b - sum((a[i] * fixed[i] for i in 1:(j - 1)); init = zero(Rational{BigInt}))) / a[j]
+            if a[j] > 0
+                h = st && isinteger(r) ? numerator(r) - 1 : floor(BigInt, r)
+                hi = hi === nothing ? h : min(hi, h)
+            else
+                l = st && isinteger(r) ? numerator(r) + 1 : ceil(BigInt, r)
+                lo = lo === nothing ? l : max(lo, l)
+            end
+        end
+        lo, hi
+    end
+    pts = Vector{BigInt}[]
+    nodes = Ref(0)
+    function search(fixed)
+        j = length(fixed) + 1
+        if j > k
+            push!(pts, copy(fixed))
+            return true
+        end
+        lo, hi = range_of(j, fixed)
+        (lo === nothing || hi === nothing) && return false
+        for n in lo:hi
+            nodes[] += 1
+            nodes[] > _DIO_MAX_SEARCH && return false
+            push!(fixed, n)
+            ok = search(fixed)
+            pop!(fixed)
+            ok || return false
+        end
+        true
+    end
+    search(BigInt[]) || return nothing
+    pts
+end
