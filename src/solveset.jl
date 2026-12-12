@@ -927,6 +927,10 @@ struct TupleSolutionSet
     families::Vector{TupleImageSet}
 end
 
+# sets are one value in a broadcast, as Sym is: xs .∈ ℤ is [x ∈ ℤ for x in xs]
+Base.broadcastable(S::Union{NumberSet,SymSet,CylindricalSet,ImageSet,ConditionSet,SolutionSet,
+                            TupleImageSet,TupleSolutionSet}) = Ref(S)
+
 """
     SymJ.solveset(eqs, vars; domain = ℤ, assume = nothing)
 

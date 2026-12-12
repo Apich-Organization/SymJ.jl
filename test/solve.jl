@@ -909,6 +909,14 @@ end
     @test length(ss([y^2 + x ~ 6], [x, y]; assume = (x ≪ 0,)).families) == 2           # |y| ≥ 3
     @test only(ss([x + y - z ~ 0], [x, y, z]; assume = (x ≫ 0, y ≫ 0)).families).conds == [m - n ≧ 1, n ≧ 1]
     @test collect(ss(x^2 ~ 4, x; domain = ℤ)) == [-2, 2]
+    # facts made by broadcasting: sets are one value (xs .∈ ℤ), assume flattens vcat and tuples
+    xs = [x, y]
+    @test (xs .∈ ℤ) == [x ∈ ℤ, y ∈ ℤ]
+    @test length(solve([x + y ~ 10], xs; assume = vcat(xs .∈ ℤ, xs .≫ 0))) == 9
+    @test length(solve([x + y ~ 10], xs; assume = (xs .∈ ℤ, xs .≫ 0))) == 9
+    @test length(collect(ss([x + y ~ 10], xs; assume = xs .≫ 0))) == 9
+    @test ([(1, 9), (0, 10)] .∈ ss([x + y ~ 10], xs; assume = xs .≫ 0)) == [true, false]
+    @test ([1, 5] .∈ solve(x^2 ≦ 4, x)) == [true, false]
     # Pell: x² - 2y² = 1 with x, y > 0 is (3 + 2√2)ⁿ for n ≥ 1; the - family has none
     P = ss([x^2 - 2y^2 ~ 1], [x, y]; assume = (x ≫ 0, y ≫ 0))
     @test isempty(P.points)
