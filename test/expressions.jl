@@ -486,7 +486,7 @@ end
     internal = Set([:AbstractSymbolic, :Assumptions, :ConditionSet, :CylindricalSet, :DivisionByZero,
                     :HugeArgumentError, :ImageSet, :Membership, :NumberSet, :ParametricSolution,
                     :Pattern, :Rule, :SolutionSet, :SymFunction, :SymInterval, :SymLDLt, :SymNumber,
-                    :SymQR, :SymSeries, :SymSet, :ONE, :ZERO, :HALF, :MINUS_ONE, :add, :kind,
+                    :SymQR, :SymSeries, :SymSet, :TupleImageSet, :TupleSolutionSet, :ONE, :ZERO, :HALF, :MINUS_ONE, :add, :kind,
                     :apply_function, :evaluate, :ifelse, :Commands, :All, :SymJ, :eval, :include])
     documented = [n for n in names(SymJ; all = true)
                   if !startswith(string(n), '_') && !occursin('#', string(n)) && isdefined(SymJ, n) &&

@@ -214,6 +214,16 @@ Equations through Lambert's W have all its branches over ℂ:
 SymJ.solveset(x * exp(x) ~ 1, x; domain = ℂ)
 ```
 
+With `domain = ℤ`, `SymJ.solveset` takes equations in several unknowns and gives their integer solutions as tuples, with facts in `assume`. A fact that bounds a family on one side cuts it to a ray, a condition on its integer variable:
+
+```@example tut
+SymJ.solveset([x + y ~ 10], [x, y]; assume = (x ≫ 0,))
+```
+
+```@example tut
+SymJ.solveset([x^2 - 2y^2 ~ 1], [x, y]; assume = (x ≫ 0, y ≫ 0))
+```
+
 ### More on assumptions
 
 Symbols are complex numbers unless a fact says otherwise. Facts are relations, such as `x > 0`, or membership in one of `Integers ⊂ Rationals ⊂ Reals ⊂ Complexes` (also written `ℤ ⊂ ℚ ⊂ ℝ ⊂ ℂ`), such as `n in Integers`. Facts are passed to the `assume` keyword, and only the solutions they allow are kept.

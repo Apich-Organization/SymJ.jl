@@ -145,17 +145,26 @@ function solve(eqs::AbstractVector{<:Relation}, vars::Union{AbstractVector,Tuple
             out = similar(sols, 0)
             for s in sols
                 t = s isa AbstractDict ? _family_narrow(s, vs, A) : s
-                t isa AbstractDict && (t = _int_enumerate(t, vs, A))
-                ts = t isa AbstractVector ? t : (t,)
+                ts = t isa AbstractDict ? _int_narrow(t, vs, A) : Any[t]
                 for u in ts
-                    u === nothing || (u isa AbstractDict && !_system_sol_ok(u, vs, A)) || push!(out, u)
+                    if u isa _IntFam
+                        # a ray: solveset's (collected), not solve's
+                        coll = _INT_RAYS[]
+                        coll === nothing && throw(ArgumentError(_INT_RAY_MSG))
+                        push!(coll, u)
+                    else
+                        u === nothing || (u isa AbstractDict && !_system_sol_ok(u, vs, A)) || push!(out, u)
+                    end
                 end
             end
             out
         end
         if all(v -> _isnamed(v) && get(A.dom, v, _CR) <= _ZR, vs) && !_islinear(eqs, vs)
-            rz = _diophantine(eqs, vs, A)
-            rz === nothing || return keep(rz)
+            # (Pell families recorded for keep to narrow)
+            rz, reg = with(_PELL_REG => _PellFam[]) do
+                _diophantine(eqs, vs, A), _PELL_REG[]
+            end
+            rz === nothing || return with(() -> keep(rz), _PELL_REG => reg)
         end
         r = with(() -> solve(eqs, vars), _SYSTEM_ASSUME => A)
         keepz(sols) = _dio_check_families(keep(sols), vs, A)

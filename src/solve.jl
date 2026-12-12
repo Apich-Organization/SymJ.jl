@@ -135,7 +135,10 @@ be integer ones). Facts that bound the unknowns (`x ≫ 0`, `y ≦ 9`) narrow a 
 values are polynomials in its parameters to its points, when there are finitely many:
 `solve([x + y ~ 10], [x, y]; assume = (x ∈ ℤ, y ∈ ℤ, x ≫ 0, y ≫ 0))` gives the nine pairs
 `(1, 9), …, (9, 1)`. Facts filter the points of every kind (`x^2 + y^2 ~ 25` with
-`x ≫ 0, y ≫ 0` is `(3, 4)` and `(4, 3)`).
+`x ≫ 0, y ≫ 0` is `(3, 4)` and `(4, 3)`). Facts that cut a family to a ray (`x ≫ 0`
+alone above: `y ≤ 9`; a Pell-type family with signs) are an error pointing to
+[`SymJ.solveset`](@ref) with `domain = ℤ`, which gives the rays as conditions on the
+family's integer variable.
 
 ```julia
 solve([x*y ~ 6], [x, y]; assume = (x ∈ ℤ, y ∈ ℤ))           # the 8 divisor pairs

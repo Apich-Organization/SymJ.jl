@@ -22,6 +22,35 @@
 
 const _DIO_MAX_SEARCH = 10^7     # beyond this many candidates a search is an error
 
+# A Pell-type family's data, for narrowing it by facts: the members are (Y, X) = pr·Eⁿ in
+# Y + X√D (n ∈ ℤ; E of norm 1), and y = (Y - β)/D, x = (X - b y - d)/(2a); xe, ye are the
+# family's expressions in C1 (n = C1)
+struct _PellFam
+    D::BigInt
+    β::BigInt
+    a::BigInt
+    b::BigInt
+    d::BigInt
+    pr::Tuple{BigInt,BigInt}
+    E::Tuple{BigInt,BigInt}
+    xe::Sym
+    ye::Sym
+end
+
+# the Pell families built while solving, for _int_narrow (nothing: not recorded)
+const _PELL_REG = ScopedValue{Union{Nothing,Vector{_PellFam}}}(nothing)
+
+# An integer family cut by facts into a ray (or a set with conditions): the unknowns'
+# values in the integer parameters `params`, which satisfy `conds`
+struct _IntFam
+    vals::Dict{Sym,Sym}
+    params::Vector{Sym}
+    conds::Vector{Relation}
+end
+
+# where solveset collects the rays (nothing: solve, which raises an error on one)
+const _INT_RAYS = ScopedValue{Union{Nothing,Vector{_IntFam}}}(nothing)
+
 # is u a polynomial in the vars (any coefficients)?
 _ispoly_in_vars(u::Sym, vars::Vector{Sym}) = try
     Poly{Sym}(u, vars); true
@@ -31,6 +60,7 @@ catch err
 end
 
 const _DIO_FAMILY_MSG = "solve: the integer solutions of this system are not implemented"
+const _INT_RAY_MSG = "solve: with these facts the integer solutions are a family cut to a ray (n ≥ k) or by inequalities, which solve does not write; SymJ.solveset(eqs, vars; domain = ℤ, assume = (…)) gives them"
 
 # a solution of a system with integer unknowns that gives one of them as a family in free
 # unknowns that is not a polynomial with integer coefficients (x = ±√(25 - y²), z = y²/2):
@@ -495,44 +525,80 @@ function _dio_pell_families(D, K, a, b, d, β)
             X = (P1 - P2) / (2sD)
             y = (Y - Sym(β)) / Sym(D)
             x = (X - Sym(b) * y - Sym(d)) / Sym(2a)
-            push!(out, (expand(x), expand(y)))
+            xe, ye = expand(x), expand(y)
+            push!(out, (xe, ye))
+            reg = _PELL_REG[]
+            reg === nothing || push!(reg, _PellFam(D, β, a, b, d, (Yr, Xr), E, xe, ye))
         end
     end
     out
 end
 
-## integer families narrowed by the facts: the points, when finitely many
+## integer families narrowed by the facts
 
-# A family of integer unknowns (values polynomial in integer parameters: free unknowns or
-# C1, C2, …) against the sets the facts give the unknowns (x ≫ 0, 0 ≦ y ≦ 9): the points,
-# when the parameters are bounded and there are at most _DIO_MAX_SEARCH of them; [] when
-# none; else the family. x + y = 10 with x, y > 0 is (1, 9), …, (9, 1).
-function _int_enumerate(s::AbstractDict, vars::Vector{Sym}, A)
-    all(v -> get(A.dom, v, _CR) <= _ZR, vars) || return s
-    any(v -> haskey(A.sets, v), vars) || return s
+# A family of integer unknowns (values in integer parameters: free unknowns or C1, C2, …)
+# against the sets the facts give the unknowns (x ≫ 0, 0 ≦ y ≦ 9): solve's dicts (the
+# family itself when the facts do not cut it; its points) and _IntFam rays, the family
+# with conditions on its parameters. x + y = 10 with x, y > 0 is (1, 9), …, (9, 1); with
+# x > 0 alone, the family with y ≤ 9.
+function _int_narrow(s::AbstractDict, vars::Vector{Sym}, A)
+    asis = Any[s]
+    all(v -> get(A.dom, v, _CR) <= _ZR, vars) || return asis
+    # the unknowns with constant values against their domains and sets (x = 12 with
+    # x ≦ 5, x = -3/4: no members)
+    _system_sol_ok(s, vars, A) || return Any[]
+    any(v -> haskey(A.sets, v), vars) || return asis
     vals = Dict{Sym,Sym}(v => Sym(get(s, v, v)) for v in vars)
     isfree(q) = any(v -> _eq(q, v) && _eq(vals[v], v), vars) || occursin(r"^C\d+$", string(q))
     P = Sym[]
     for w in values(vals), q in _named(w)
-        isfree(q) || return s                          # (another symbol: a parameter)
+        isfree(q) || return asis                       # (another symbol: a parameter)
         any(p -> _eq(p, q), P) || push!(P, q)
     end
-    isempty(P) && return s
-    all(w -> all(p -> _ispoly_in(w, p), P), values(vals)) || return s
-    pts = length(P) == 1 ? _int_points1(vals, vars, only(P), A) : _int_pointsk(vals, vars, P, A)
-    pts === nothing && return s
+    isempty(P) && return asis
     T = typeof(s)
-    out = T[]
-    for pt in pts
-        d = T(k => expand(subs(vals[k], (P[i] => Sym(pt[i]) for i in eachindex(P))...)) for k in vars)
-        _system_sol_ok(d, vars, A) && push!(out, d)
+    point(pt) = T(k => expand(subs(vals[k], (P[i] => Sym(pt[i]) for i in eachindex(P))...)) for k in vars)
+    ray(conds) = _IntFam(vals, P, conds)
+    if !all(w -> all(p -> _ispoly_in(w, p), P), values(vals))
+        r = length(P) == 1 ? _int_pell(vals, vars, only(P), A) : nothing
+        r === nothing && return asis
+        r === :whole && return asis
+        pts, rays = r
+        return Any[Any[T(k => w[k] for k in vars) for w in pts]; Any[ray(c) for c in rays]]
     end
-    out
+    if length(P) == 1
+        r = _int_rays1(vals, vars, only(P), A)
+        (r === nothing || r === :whole) && return asis
+        pts, rays = r
+        return Any[Any[point([n]) for n in pts]; Any[ray(c) for c in rays]]
+    end
+    pts = _int_pointsk(vals, vars, P, A)
+    pts === nothing && return asis
+    pts isa Vector && return Any[point(pt) for pt in pts]
+    # unbounded (or too many points): the facts themselves as the conditions
+    conds = Relation[]
+    for v in vars
+        S = get(A.sets, v, nothing)
+        (S === nothing || !_hassymbol(vals[v])) && continue
+        I = only(S.intervals)
+        I.lo === nothing || push!(conds, Relation(I.lclosed ? :ge : :gt, vals[v], I.lo))
+        I.hi === nothing || push!(conds, Relation(I.rclosed ? :le : :lt, vals[v], I.hi))
+    end
+    Any[ray(conds)]
 end
 
-# one parameter p: the set where every unknown's value is in its set, through _set_where;
-# the integers in it when bounded (nothing when not, or when a set can't be found)
-function _int_points1(vals, vars, p::Sym, A)
+# the integers in an interval, as (first, last), nothing for an unbounded end
+function _int_ends(I::SymInterval)
+    lo = I.lo === nothing ? nothing : (c = ceil(BigInt, I.lo); !I.lclosed && iszero(expand(Sym(c) - I.lo)) ? c + 1 : c)
+    hi = I.hi === nothing ? nothing : (c = floor(BigInt, I.hi); !I.rclosed && iszero(expand(Sym(c) - I.hi)) ? c - 1 : c)
+    lo, hi
+end
+
+# one parameter p, values polynomial in it: the set where every unknown's value is in its
+# set, through _set_where; its bounded pieces as points (or as conditions when there are
+# too many), its unbounded ones as rays p ≥ k, p ≤ k. :whole when it is every p; nothing
+# when a set can't be found.
+function _int_rays1(vals, vars, p::Sym, A)
     T = SymSet([SymInterval(nothing, nothing, false, false)], p)
     for v in vars
         S = get(A.sets, v, nothing)
@@ -546,22 +612,122 @@ function _int_points1(vals, vars, p::Sym, A)
         end
         T = intersect(T, U)
     end
-    isempty(T.intervals) && return Vector{BigInt}[]
-    all(I -> I.lo !== nothing && I.hi !== nothing, T.intervals) || return nothing
-    pts = Vector{BigInt}[]
+    length(T.intervals) == 1 && (I = only(T.intervals); I.lo === nothing && I.hi === nothing) && return :whole
+    pts = BigInt[]
+    rays = Vector{Relation}[]
     for I in T.intervals
-        lo, hi = ceil(BigInt, I.lo), floor(BigInt, I.hi)
-        hi - lo + length(pts) > _DIO_MAX_SEARCH && return nothing
-        for n in lo:hi
-            Sym(n) in T && push!(pts, [n])
+        lo, hi = _int_ends(I)
+        if lo !== nothing && hi !== nothing
+            lo > hi && continue
+            if hi - lo + length(pts) > _DIO_MAX_SEARCH
+                push!(rays, [Relation(:ge, p, Sym(lo)), Relation(:le, p, Sym(hi))])
+            else
+                append!(pts, (n for n in lo:hi if Sym(n) in T))
+            end
+        elseif lo !== nothing
+            push!(rays, [Relation(:ge, p, Sym(lo))])
+        elseif hi !== nothing
+            push!(rays, [Relation(:le, p, Sym(hi))])
         end
     end
-    pts
+    pts, rays
+end
+
+# A Pell-type family (registered in _PELL_REG) cut by facts on its two unknowns: the n
+# where each fact holds are finitely many exceptions and up to two rays, as the members'
+# values grow like ±P Eⁿ at +∞ and ±P' E⁻ⁿ at -∞ (P = Y₀ + X₀√D, P' its conjugate).
+# Beyond a threshold K, found from those terms, each fact holds or fails for good; the
+# n in [-K, K] are checked exactly. Returns (points, rays), :whole, or nothing.
+function _int_pell(vals, vars, p::Sym, A)
+    reg = _PELL_REG[]
+    reg === nothing && return nothing
+    e = nothing
+    ux = uy = nothing
+    for f in reg, u in vars, w in vars
+        u === w && continue
+        if _eq(vals[u], f.xe) && _eq(vals[w], f.ye)
+            e, ux, uy = f, u, w
+            break
+        end
+    end
+    e === nothing && return nothing
+    # the other unknowns are constants; one outside its set: no members
+    for v in vars
+        (v === ux || v === uy) && continue
+        _hassymbol(vals[v]) && return nothing
+        S = get(A.sets, v, nothing)
+        S === nothing || Sym(vals[v]) in S || return (BigInt[], Vector{Relation}[])
+    end
+    D, β, a, b, d = e.D, e.β, e.a, e.b, e.d
+    U, V = e.E
+    mul(q, r) = (q[1] * r[1] + D * q[2] * r[2], q[1] * r[2] + q[2] * r[1])
+    Einv = (U, -V)                                     # (norm 1)
+    cache = Dict{BigInt,Tuple{BigInt,BigInt}}(big(0) => e.pr)
+    function member(n::BigInt)
+        haskey(cache, n) && return cache[n]
+        q = n > 0 ? mul(member(n - 1), e.E) : mul(member(n + 1), Einv)
+        cache[n] = q
+        q
+    end
+    xy(n) = (Y = member(n)[1]; X = member(n)[2]; y = (Y - β) ÷ D; ((X - b * y - d) ÷ (2a), y))
+    Sx, Sy = get(A.sets, ux, nothing), get(A.sets, uy, nothing)
+    inS(S, v) = S === nothing || Sym(v) in S
+    holds(n) = (q = xy(n); inS(Sx, q[1]) && inS(Sy, q[2]))
+    # value = c0 + cY Y + cX X; y: (1/D, 0, -β/D); x: (-b/(2aD), 1/(2a), (bβ/D - d)/(2a))
+    setprecision(BigFloat, 256) do
+        sD = sqrt(BigFloat(D))
+        Pp = BigFloat(e.pr[1]) + BigFloat(e.pr[2]) * sD
+        Pm = BigFloat(e.pr[1]) - BigFloat(e.pr[2]) * sD
+        Ef = BigFloat(U) + BigFloat(V) * sD
+        K = 0
+        tailP = tailM = true
+        for (S, cY, cX, c0) in ((Sy, 1 / BigFloat(D), BigFloat(0), -BigFloat(β) / D),
+                                 (Sx, -BigFloat(b) / (2a * D), 1 / BigFloat(2a), (BigFloat(b) * β / D - d) / (2a)))
+            S === nothing && continue
+            B = maximum((abs(Float64(N(z))) for I in S.intervals for z in (I.lo, I.hi) if z !== nothing); init = 0.0)
+            for (dom, sub, plus) in (((cY + cX / sD) * Pp, (cY - cX / sD) * Pm, true), ((cY - cX / sD) * Pm, (cY + cX / sD) * Pp, false))
+                rhs = 2 * (abs(c0) + abs(sub) / 2 + B + 1)
+                k = abs(dom) / 2 >= rhs ? 0 : ceil(Int, log(rhs / (abs(dom) / 2)) / log(Ef)) + 1
+                K = max(K, k)
+                # for large n the value has dom's sign and is past every finite end of S
+                good = dom > 0 ? S.intervals[end].hi === nothing : S.intervals[1].lo === nothing
+                plus ? (tailP &= good) : (tailM &= good)
+            end
+        end
+        K > 10^6 && return nothing
+        Kb = big(K)
+        hiend = Kb + 1                                 # rays: n ≥ hiend, n ≤ loend
+        if tailP
+            while hiend - 1 >= -Kb && holds(hiend - 1)
+                hiend -= 1
+            end
+        end
+        loend = -Kb - 1
+        if tailM
+            top = tailP ? hiend - 1 : Kb
+            while loend + 1 <= top && holds(loend + 1)
+                loend += 1
+            end
+        end
+        tailP && tailM && loend >= hiend - 1 && return :whole
+        # the points as values (from the recurrence, not the closed form)
+        pts = Dict{Sym,Sym}[]
+        for n in (tailM ? loend + 1 : -Kb):(tailP ? hiend - 1 : Kb)
+            holds(n) || continue
+            x, y = xy(n)
+            push!(pts, Dict{Sym,Sym}(v => (v === ux ? Sym(x) : v === uy ? Sym(y) : vals[v]) for v in vars))
+        end
+        rays = Vector{Relation}[]
+        tailP && push!(rays, [Relation(:ge, p, Sym(hiend))])
+        tailM && push!(rays, [Relation(:le, p, Sym(loend))])
+        (pts, rays)
+    end
 end
 
 # several parameters, every value affine: the facts as a·p ≤ b (or <), each parameter's
 # range by Fourier–Motzkin elimination of the later ones, the points by a search within
-# them (nothing when a range is unbounded, a value not affine, a set not one interval)
+# them. :unbounded when a range is unbounded (or the points too many); nothing when a
+# value is not affine, a set not one interval or an end not rational
 function _int_pointsk(vals, vars, P::Vector{Sym}, A)
     k = length(P)
     cons = Tuple{Vector{Rational{BigInt}},Rational{BigInt},Bool}[]      # (a, b, strict)
@@ -592,7 +758,7 @@ function _int_pointsk(vals, vars, P::Vector{Sym}, A)
         pos = [c for c in cur if c[1][j] > 0]
         neg = [c for c in cur if c[1][j] < 0]
         nxt = [c for c in cur if iszero(c[1][j])]
-        length(pos) * length(neg) > 10^4 && return nothing
+        length(pos) * length(neg) > 10^4 && return :unbounded
         for (a1, b1, s1) in pos, (a2, b2, s2) in neg
             λ, μ = -a2[j], a1[j]
             push!(nxt, (λ .* a1 .+ μ .* a2, λ * b1 + μ * b2, s1 || s2))
@@ -636,6 +802,6 @@ function _int_pointsk(vals, vars, P::Vector{Sym}, A)
         end
         true
     end
-    search(BigInt[]) || return nothing
+    search(BigInt[]) || return :unbounded
     pts
 end

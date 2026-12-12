@@ -885,13 +885,38 @@ end
     @test pts(solve([x + y ~ 10], [x, y]; assume = pos(x, y)), [x, y]) == [(k, 10 - k) for k in 1:9]
     @test pts(solve([3x + 5y ~ 100], [x, y]; assume = pos(x, y)), [x, y]) == [(5k, 20 - 3k) for k in 1:6]
     @test isempty(solve([3x + 5y ~ 7], [x, y]; assume = pos(x, y)))
-    @test solve([x + y ~ 10], [x, y]; assume = pos(x)) == [Dict(x => 10 - y, y => y)]    # one-sided: the family
+    # one-sided: a ray, which solve does not write (SymJ.solveset does)
+    @test_throws "SymJ.solveset" solve([x + y ~ 10], [x, y]; assume = pos(x))
     @test pts(solve([x^2 + y^2 ~ 25], [x, y]; assume = pos(x, y)), [x, y]) == [(3, 4), (4, 3)]
     @test pts(solve([x * y ~ 6], [x, y]; assume = pos(x)), [x, y]) == [(1, 6), (2, 3), (3, 2), (6, 1)]
     @test pts(solve([y^2 + x ~ 6], [x, y]; assume = pos(x)), [x, y]) == [(2, -2), (2, 2), (5, -1), (5, 1), (6, 0)]
     @test pts(solve([x + y + z ~ 10], [x, y, z]; assume = (pos(x, y)..., z ∈ ℤ, z ≫ 0)), [x, y, z]) ==
           sort([(a, b, 10 - a - b) for a in 1:8 for b in 1:(9 - a)])
     @test pts(solve([x + y ~ 10], [x, y]; assume = (pos(x, y)..., x ≦ 3)), [x, y]) == [(1, 9), (2, 8), (3, 7)]
+    # solveset over ℤ: tuples, families over n, m, …, rays and inequalities from the facts
+    ss = SymJ.solveset
+    n, m = Sym(:n), Sym(:m)
+    S = ss([x + y ~ 10], [x, y]; assume = (x ≫ 0,))
+    @test isempty(S.points)
+    @test only(S.families).exprs == [10 - n, n]
+    @test only(S.families).conds == [n ≦ 9]
+    @test (7, 3) in S
+    @test !((-2, 12) in S)
+    @test string(S) == "{(-n + 10, n) | n ∈ ℤ, n <= 9}"
+    @test collect(ss([x + y ~ 10], [x, y]; assume = (x ≫ 0, y ≫ 0))) == [(Sym(k), Sym(10 - k)) for k in 1:9]
+    @test isempty(only(ss([x + y ~ 10], [x, y]).families).conds)
+    @test only(ss([3x + 5y ~ 100], [x, y]; assume = (x ≫ 0,)).families).conds == [n ≦ 5]
+    @test length(ss([y^2 + x ~ 6], [x, y]; assume = (x ≪ 0,)).families) == 2           # |y| ≥ 3
+    @test only(ss([x + y - z ~ 0], [x, y, z]; assume = (x ≫ 0, y ≫ 0)).families).conds == [n - m ≧ 1, m ≧ 1]
+    @test collect(ss(x^2 ~ 4, x; domain = ℤ)) == [-2, 2]
+    # Pell: x² - 2y² = 1 with x, y > 0 is (3 + 2√2)ⁿ for n ≥ 1; the - family has none
+    P = ss([x^2 - 2y^2 ~ 1], [x, y]; assume = (x ≫ 0, y ≫ 0))
+    @test isempty(P.points)
+    @test only(P.families).conds == [n ≧ 1]
+    @test [round(Int, N(subs(e, n => 3))) for e in only(P.families).exprs] == [99, 70]
+    @test length(ss([x^2 - 2y^2 ~ 1], [x, y]; assume = (x ≫ 0,)).families) == 1        # every n
+    @test length(collect(ss([x^2 - 2y^2 ~ 1], [x, y]; assume = (y ≧ 0, y ≦ 100)))) == 8  # bounded: points
+    @test_throws "SymJ.solveset" solve([x^2 - 2y^2 ~ 1], [x, y]; assume = (Z2..., x ≫ 0, y ≫ 0))
     # other nonlinear equations in integer unknowns: an error, not the real solutions
     @test_throws ArgumentError solve([x^3 + y^3 ~ 9], [x, y]; assume = Z2)
     @test_throws ArgumentError solve([x^2 + y^2 ~ 25, x + y ~ z], [x, y, z]; assume = (Z2..., z ∈ ℤ))
