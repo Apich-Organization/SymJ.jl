@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Solving equations — SymJ.jl</title>
-  <link rel="stylesheet" href="../../assets/materialdocs.css?v=afde2ad5">
+  <link rel="stylesheet" href="../../assets/materialdocs.css?v=ed5858d5">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
   <meta name="title" content="Solving equations — SymJ.jl">
   <meta property="og:title" content="Solving equations — SymJ.jl">
@@ -37,7 +37,7 @@
       </button>
       <ul id="md-version-menu" class="md-version-menu" role="listbox" hidden></ul>
     </div>
-    <a class="md-icon-btn md-repo-link" href="https://github.com/jverzani/SymJ.jl" title="View the repository on GitHub" aria-label="View the repository on GitHub" rel="noopener" target="_blank"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .3a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0012 .3z"/></svg><span class="md-repo-label">GitHub</span></a>
+    <a class="md-icon-btn md-repo-link" href="https://github.com/SymJ-jl/SymJ.jl" title="View the repository on GitHub" aria-label="View the repository on GitHub" rel="noopener" target="_blank"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .3a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0012 .3z"/></svg><span class="md-repo-label">GitHub</span></a>
     <button id="md-theme-toggle" class="md-icon-btn" title="Toggle dark mode" aria-label="Toggle dark mode"><svg class="md-icon md-icon-light" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 000-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></svg><svg class="md-icon md-icon-dark" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg></button>
   </header>
   <div class="md-layout">
@@ -81,7 +81,7 @@
 <div class="md-docstring" id="CommonSolve.solve-Tuple{Relation, Sym}">
 <div class="md-docstring-header">
 <h4 class="md-docstring-binding"><code>CommonSolve.solve</code> — <span class="md-docstring-sig">Tuple{Relation, Sym}</span></h4>
-<a class="md-docstring-source" href="https://github.com/jverzani/SymJ.jl/blob/afab9e2d73319230bdccee8a92f9d875c98d191a/src/solve.jl#L23-L152" title="View source">source</a>
+<a class="md-docstring-source" href="https://github.com/SymJ-jl/SymJ.jl/blob/5a5efacf83f0287344fcb0667e54841ce314d6b8/src/solve.jl#L23-L155" title="View source">source</a>
 </div>
 <div class="md-docstring-content">
 <div class="md-code-block">
@@ -126,7 +126,7 @@ solve(x^2 ≦ a, x)        # a &lt; 0 =&gt; ∅, a == 0 =&gt; {0}, a &gt; 0 =&gt
 <pre><code class="language-julia">solve([-123x + 77y ~ 3], [x, y]; assume = (x ∈ ℤ, y ∈ ℤ))   # [OrderedDict(x =&gt; 77C1 + 15, y =&gt; 123C1 + 24)]
 solve([2x + 4y ~ -3], [x, y]; assume = (x ∈ ℤ, y ∈ ℤ))      # [] (no integer solutions)</code></pre>
 </div>
-<p>A polynomial equation with integer coefficients in integer unknowns (a Diophantine equation) is factored, and each factor solved: a linear one as above, and a quadratic in two unknowns, <code class="md-code-inline">a x² + b xy + c y² + d x + e y + f = 0</code>, by its kind. An ellipse has finitely many solutions; so does <code class="md-code-inline">xy = 6</code> or <code class="md-code-inline">x² - y² = 15</code> (through divisors); a parabola has families quadratic in <code class="md-code-inline">C1</code>; a Pell-type equation (<code class="md-code-inline">b² - 4ac &gt; 0</code> not a square) has none or families through the powers of a unit, as <code class="md-code-inline">x² - 2y² = 1</code>, whose solutions are <code class="md-code-inline">±(x + y√2) = (3 + 2√2)^C1</code>. An unknown of degree 1, <code class="md-code-inline">c z = G(x, y)</code>, gives the others free (<code class="md-code-inline">c = ±1</code>) or in the residue classes mod <code class="md-code-inline">c</code> where <code class="md-code-inline">c</code> divides <code class="md-code-inline">G</code>; <code class="md-code-inline">x² + y² = z²</code> gives the Pythagorean triples; a sum of even powers with positive coefficients (<code class="md-code-inline">x² + y² + z² = 50</code>, <code class="md-code-inline">x⁴ + y⁴ = 97</code>) has finitely many solutions, found by a search. Other nonlinear equations in integer unknowns are an error (their real solutions would not be integer ones). Facts that bound the unknowns (<code class="md-code-inline">x ≫ 0</code>, <code class="md-code-inline">y ≦ 9</code>) narrow a family whose values are polynomials in its parameters to its points, when there are finitely many: <code class="md-code-inline">solve([x + y ~ 10], [x, y]; assume = (x ∈ ℤ, y ∈ ℤ, x ≫ 0, y ≫ 0))</code> gives the nine pairs <code class="md-code-inline">(1, 9), …, (9, 1)</code>. Facts filter the points of every kind (<code class="md-code-inline">x^2 + y^2 ~ 25</code> with <code class="md-code-inline">x ≫ 0, y ≫ 0</code> is <code class="md-code-inline">(3, 4)</code> and <code class="md-code-inline">(4, 3)</code>).</p>
+<p>A polynomial equation with integer coefficients in integer unknowns (a Diophantine equation) is factored, and each factor solved: a linear one as above, and a quadratic in two unknowns, <code class="md-code-inline">a x² + b xy + c y² + d x + e y + f = 0</code>, by its kind. An ellipse has finitely many solutions; so does <code class="md-code-inline">xy = 6</code> or <code class="md-code-inline">x² - y² = 15</code> (through divisors); a parabola has families quadratic in <code class="md-code-inline">C1</code>; a Pell-type equation (<code class="md-code-inline">b² - 4ac &gt; 0</code> not a square) has none or families through the powers of a unit, as <code class="md-code-inline">x² - 2y² = 1</code>, whose solutions are <code class="md-code-inline">±(x + y√2) = (3 + 2√2)^C1</code>. An unknown of degree 1, <code class="md-code-inline">c z = G(x, y)</code>, gives the others free (<code class="md-code-inline">c = ±1</code>) or in the residue classes mod <code class="md-code-inline">c</code> where <code class="md-code-inline">c</code> divides <code class="md-code-inline">G</code>; <code class="md-code-inline">x² + y² = z²</code> gives the Pythagorean triples; a sum of even powers with positive coefficients (<code class="md-code-inline">x² + y² + z² = 50</code>, <code class="md-code-inline">x⁴ + y⁴ = 97</code>) has finitely many solutions, found by a search. Other nonlinear equations in integer unknowns are an error (their real solutions would not be integer ones). Facts that bound the unknowns (<code class="md-code-inline">x ≫ 0</code>, <code class="md-code-inline">y ≦ 9</code>) narrow a family whose values are polynomials in its parameters to its points, when there are finitely many: <code class="md-code-inline">solve([x + y ~ 10], [x, y]; assume = (x ∈ ℤ, y ∈ ℤ, x ≫ 0, y ≫ 0))</code> gives the nine pairs <code class="md-code-inline">(1, 9), …, (9, 1)</code>. Facts filter the points of every kind (<code class="md-code-inline">x^2 + y^2 ~ 25</code> with <code class="md-code-inline">x ≫ 0, y ≫ 0</code> is <code class="md-code-inline">(3, 4)</code> and <code class="md-code-inline">(4, 3)</code>). Facts that cut a family to a ray (<code class="md-code-inline">x ≫ 0</code> alone above: <code class="md-code-inline">y ≤ 9</code>; a Pell-type family with signs) are an error pointing to <a href="../../reference/solving/#SymJ.solveset-Tuple{AbstractVector{&lt;:Relation}, Union{Tuple, AbstractVector}}"><code class="md-code-inline">SymJ.solveset</code></a> with <code class="md-code-inline">domain = ℤ</code>, which gives the rays as conditions on the family&#39;s integer variable.</p>
 <div class="md-code-block">
 <button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
 <pre><code class="language-julia">solve([x*y ~ 6], [x, y]; assume = (x ∈ ℤ, y ∈ ℤ))           # the 8 divisor pairs
@@ -141,30 +141,8 @@ solve([x^2 - 2y^2 ~ 1], [x, y]; assume = (x ∈ ℤ, y ∈ ℤ))    # families i
 </div>
 <div class="md-docstring" id="SymJ.fsolve">
 <div class="md-docstring-header">
-<h4 class="md-docstring-binding"><code>SymJ.fsolve</code> — <span class="md-docstring-sig">Union{Tuple{AbstractVector{&lt;:Relation}, AbstractVector}, Tuple{AbstractVector{&lt;:Relation}, AbstractVector, Any}}</span></h4>
-<a class="md-docstring-source" href="https://github.com/jverzani/SymJ.jl/blob/afab9e2d73319230bdccee8a92f9d875c98d191a/src/fsolve.jl#L99-L125" title="View source">source</a>
-</div>
-<div class="md-docstring-content">
-<div class="md-code-block">
-<button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
-<pre><code class="language-julia">SymJ.fsolve(eqs, vars, hints = nothing; domain = ℝ)</code></pre>
-</div>
-<p>Solutions of the system of equations <code class="md-code-inline">eqs</code> (a vector, each written with <code class="md-code-inline">~</code>) in the unknowns <code class="md-code-inline">vars</code>, numerically, as a vector of <code class="md-code-inline">OrderedDict</code>s (keys in the order of <code class="md-code-inline">vars</code>) as <code class="md-code-inline">solve</code> gives for a system. A polynomial system (polynomials or rational functions in the unknowns) gives all of its solutions: the real ones (in the ranges given), or with <code class="md-code-inline">domain = ℂ</code> the complex ones too, through <code class="md-code-inline">solve</code>&#39;s exact elimination. Another system gives one solution, as Maple&#39;s <code class="md-code-inline">fsolve</code> for a system. <code class="md-code-inline">eqs</code> must have no symbols but <code class="md-code-inline">vars</code>, and as many equations as unknowns. Not exported.</p>
-<p>For a system that is not polynomial, <code class="md-code-inline">hints</code> narrows the search, one pair for an unknown: <code class="md-code-inline">x =&gt; (a, b)</code> looks for x in <code class="md-code-inline">[a, b]</code>, <code class="md-code-inline">x =&gt; x0</code> starts from <code class="md-code-inline">x0</code>. An unknown without one is looked for in <code class="md-code-inline">[-10, 10]</code>. The search is Newton&#39;s method, damped, with the exact Jacobian, from the starting values given, or else from points spread over the ranges (the same each call); with <code class="md-code-inline">domain = ℂ</code> a complex starting value may lead to a complex solution. A system whose search finds no solution is an error, not an empty vector, since one may exist elsewhere.</p>
-<div class="md-code-block">
-<button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
-<pre><code class="language-julia">@syms x y
-SymJ.fsolve([x^2 + y^2 ~ 4, exp(x) ~ y], [x, y])                       # one of its two solutions
-SymJ.fsolve([x^2 + y^2 ~ 4, exp(x) ~ y], [x, y], [x =&gt; (0, 2)])        # x ≈ 0.4...
-SymJ.fsolve([sin(x) ~ y, x + y ~ 1], [x, y], [x =&gt; 0.5, y =&gt; 0.5])
-SymJ.fsolve([x^3 + y^3 ~ 1, x^2 + y ~ 3], [x, y])                      # all its real solutions</code></pre>
-</div>
-</div>
-</div>
-<div class="md-docstring" id="SymJ.fsolve-2">
-<div class="md-docstring-header">
 <h4 class="md-docstring-binding"><code>SymJ.fsolve</code> — <span class="md-docstring-sig">Union{Tuple{Relation, Sym}, Tuple{Relation, Sym, Tuple{Any, Any}}}</span></h4>
-<a class="md-docstring-source" href="https://github.com/jverzani/SymJ.jl/blob/afab9e2d73319230bdccee8a92f9d875c98d191a/src/fsolve.jl#L6-L34" title="View source">source</a>
+<a class="md-docstring-source" href="https://github.com/SymJ-jl/SymJ.jl/blob/5a5efacf83f0287344fcb0667e54841ce314d6b8/src/fsolve.jl#L6-L34" title="View source">source</a>
 </div>
 <div class="md-docstring-content">
 <div class="md-code-block">
@@ -184,10 +162,32 @@ SymJ.fsolve(x^5 - x + 1 ~ 0, x; domain = ℂ)      # five roots</code></pre>
 </div>
 </div>
 </div>
+<div class="md-docstring" id="SymJ.fsolve-2">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding"><code>SymJ.fsolve</code> — <span class="md-docstring-sig">Union{Tuple{AbstractVector{&lt;:Relation}, AbstractVector}, Tuple{AbstractVector{&lt;:Relation}, AbstractVector, Any}}</span></h4>
+<a class="md-docstring-source" href="https://github.com/SymJ-jl/SymJ.jl/blob/5a5efacf83f0287344fcb0667e54841ce314d6b8/src/fsolve.jl#L99-L125" title="View source">source</a>
+</div>
+<div class="md-docstring-content">
+<div class="md-code-block">
+<button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
+<pre><code class="language-julia">SymJ.fsolve(eqs, vars, hints = nothing; domain = ℝ)</code></pre>
+</div>
+<p>Solutions of the system of equations <code class="md-code-inline">eqs</code> (a vector, each written with <code class="md-code-inline">~</code>) in the unknowns <code class="md-code-inline">vars</code>, numerically, as a vector of <code class="md-code-inline">OrderedDict</code>s (keys in the order of <code class="md-code-inline">vars</code>) as <code class="md-code-inline">solve</code> gives for a system. A polynomial system (polynomials or rational functions in the unknowns) gives all of its solutions: the real ones (in the ranges given), or with <code class="md-code-inline">domain = ℂ</code> the complex ones too, through <code class="md-code-inline">solve</code>&#39;s exact elimination. Another system gives one solution, as Maple&#39;s <code class="md-code-inline">fsolve</code> for a system. <code class="md-code-inline">eqs</code> must have no symbols but <code class="md-code-inline">vars</code>, and as many equations as unknowns. Not exported.</p>
+<p>For a system that is not polynomial, <code class="md-code-inline">hints</code> narrows the search, one pair for an unknown: <code class="md-code-inline">x =&gt; (a, b)</code> looks for x in <code class="md-code-inline">[a, b]</code>, <code class="md-code-inline">x =&gt; x0</code> starts from <code class="md-code-inline">x0</code>. An unknown without one is looked for in <code class="md-code-inline">[-10, 10]</code>. The search is Newton&#39;s method, damped, with the exact Jacobian, from the starting values given, or else from points spread over the ranges (the same each call); with <code class="md-code-inline">domain = ℂ</code> a complex starting value may lead to a complex solution. A system whose search finds no solution is an error, not an empty vector, since one may exist elsewhere.</p>
+<div class="md-code-block">
+<button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
+<pre><code class="language-julia">@syms x y
+SymJ.fsolve([x^2 + y^2 ~ 4, exp(x) ~ y], [x, y])                       # one of its two solutions
+SymJ.fsolve([x^2 + y^2 ~ 4, exp(x) ~ y], [x, y], [x =&gt; (0, 2)])        # x ≈ 0.4...
+SymJ.fsolve([sin(x) ~ y, x + y ~ 1], [x, y], [x =&gt; 0.5, y =&gt; 0.5])
+SymJ.fsolve([x^3 + y^3 ~ 1, x^2 + y ~ 3], [x, y])                      # all its real solutions</code></pre>
+</div>
+</div>
+</div>
 <div class="md-docstring" id="SymJ.linear_eq_to_matrix-Tuple{Any, Any}">
 <div class="md-docstring-header">
 <h4 class="md-docstring-binding"><code>SymJ.linear_eq_to_matrix</code> — <span class="md-docstring-sig">Tuple{Any, Any}</span></h4>
-<a class="md-docstring-source" href="https://github.com/jverzani/SymJ.jl/blob/afab9e2d73319230bdccee8a92f9d875c98d191a/src/linsolve.jl#L586-L601" title="View source">source</a>
+<a class="md-docstring-source" href="https://github.com/SymJ-jl/SymJ.jl/blob/5a5efacf83f0287344fcb0667e54841ce314d6b8/src/linsolve.jl#L595-L610" title="View source">source</a>
 </div>
 <div class="md-docstring-content">
 <div class="md-code-block">
@@ -206,7 +206,7 @@ A, b = SymJ.linear_eq_to_matrix([x + 2y ~ 3, a*x - y ~ 1], [x, y])
 <div class="md-docstring" id="SymJ.SymInterval">
 <div class="md-docstring-header">
 <h4 class="md-docstring-binding"><code>SymJ.SymInterval</code></h4>
-<a class="md-docstring-source" href="https://github.com/jverzani/SymJ.jl/blob/afab9e2d73319230bdccee8a92f9d875c98d191a/src/intervals.jl#L10-L15" title="View source">source</a>
+<a class="md-docstring-source" href="https://github.com/SymJ-jl/SymJ.jl/blob/5a5efacf83f0287344fcb0667e54841ce314d6b8/src/intervals.jl#L10-L15" title="View source">source</a>
 </div>
 <div class="md-docstring-content">
 <div class="md-code-block">
@@ -219,7 +219,7 @@ A, b = SymJ.linear_eq_to_matrix([x + 2y ~ 3, a*x - y ~ 1], [x, y])
 <div class="md-docstring" id="SymJ.SymSet">
 <div class="md-docstring-header">
 <h4 class="md-docstring-binding"><code>SymJ.SymSet</code></h4>
-<a class="md-docstring-source" href="https://github.com/jverzani/SymJ.jl/blob/afab9e2d73319230bdccee8a92f9d875c98d191a/src/intervals.jl#L23-L30" title="View source">source</a>
+<a class="md-docstring-source" href="https://github.com/SymJ-jl/SymJ.jl/blob/5a5efacf83f0287344fcb0667e54841ce314d6b8/src/intervals.jl#L23-L30" title="View source">source</a>
 </div>
 <div class="md-docstring-content">
 <div class="md-code-block">
@@ -232,7 +232,7 @@ A, b = SymJ.linear_eq_to_matrix([x + 2y ~ 3, a*x - y ~ 1], [x, y])
 <div class="md-docstring" id="SymJ.CylindricalSet">
 <div class="md-docstring-header">
 <h4 class="md-docstring-binding"><code>SymJ.CylindricalSet</code></h4>
-<a class="md-docstring-source" href="https://github.com/jverzani/SymJ.jl/blob/afab9e2d73319230bdccee8a92f9d875c98d191a/src/ineqsystems.jl#L13-L25" title="View source">source</a>
+<a class="md-docstring-source" href="https://github.com/SymJ-jl/SymJ.jl/blob/5a5efacf83f0287344fcb0667e54841ce314d6b8/src/ineqsystems.jl#L13-L25" title="View source">source</a>
 </div>
 <div class="md-docstring-content">
 <div class="md-code-block">
@@ -246,46 +246,91 @@ A, b = SymJ.linear_eq_to_matrix([x + 2y ~ 3, a*x - y ~ 1], [x, y])
 <div class="md-docstring" id="SymJ.ConditionSet">
 <div class="md-docstring-header">
 <h4 class="md-docstring-binding"><code>SymJ.ConditionSet</code></h4>
-<a class="md-docstring-source" href="https://github.com/jverzani/SymJ.jl/blob/afab9e2d73319230bdccee8a92f9d875c98d191a/src/solveset.jl#L19-L24" title="View source">source</a>
+<a class="md-docstring-source" href="https://github.com/SymJ-jl/SymJ.jl/blob/5a5efacf83f0287344fcb0667e54841ce314d6b8/src/solveset.jl#L19-L24" title="View source">source</a>
 </div>
 <div class="md-docstring-content">
 <div class="md-code-block">
 <button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
 <pre><code class="language-julia">SymJ.ConditionSet</code></pre>
 </div>
-<p>The solutions of <code class="md-code-inline">eq</code> in <code class="md-code-inline">domain</code> that <a href="../../reference/solving/#SymJ.solveset-Tuple{Relation, Sym}"><code class="md-code-inline">SymJ.solveset</code></a> did not find in closed form: <code class="md-code-inline">{x ∈ domain : eq}</code>. Not exported.</p>
+<p>The solutions of <code class="md-code-inline">eq</code> in <code class="md-code-inline">domain</code> that <a href="../../reference/solving/#SymJ.solveset-Tuple{AbstractVector{&lt;:Relation}, Union{Tuple, AbstractVector}}"><code class="md-code-inline">SymJ.solveset</code></a> did not find in closed form: <code class="md-code-inline">{x ∈ domain : eq}</code>. Not exported.</p>
 </div>
 </div>
 <div class="md-docstring" id="SymJ.ImageSet">
 <div class="md-docstring-header">
 <h4 class="md-docstring-binding"><code>SymJ.ImageSet</code></h4>
-<a class="md-docstring-source" href="https://github.com/jverzani/SymJ.jl/blob/afab9e2d73319230bdccee8a92f9d875c98d191a/src/solveset.jl#L6-L12" title="View source">source</a>
+<a class="md-docstring-source" href="https://github.com/SymJ-jl/SymJ.jl/blob/5a5efacf83f0287344fcb0667e54841ce314d6b8/src/solveset.jl#L6-L12" title="View source">source</a>
 </div>
 <div class="md-docstring-content">
 <div class="md-code-block">
 <button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
 <pre><code class="language-julia">SymJ.ImageSet</code></pre>
 </div>
-<p>A family of solutions <code class="md-code-inline">{expr : n ∈ ℤ}</code> from <a href="../../reference/solving/#SymJ.solveset-Tuple{Relation, Sym}"><code class="md-code-inline">SymJ.solveset</code></a>: <code class="md-code-inline">expr</code> in the bound integer variables <code class="md-code-inline">vars</code>, which satisfy the relations <code class="md-code-inline">conds</code> (<code class="md-code-inline">n ≥ 0</code>; none: all of ℤ). Not exported.</p>
+<p>A family of solutions <code class="md-code-inline">{expr : n ∈ ℤ}</code> from <a href="../../reference/solving/#SymJ.solveset-Tuple{AbstractVector{&lt;:Relation}, Union{Tuple, AbstractVector}}"><code class="md-code-inline">SymJ.solveset</code></a>: <code class="md-code-inline">expr</code> in the bound integer variables <code class="md-code-inline">vars</code>, which satisfy the relations <code class="md-code-inline">conds</code> (<code class="md-code-inline">n ≥ 0</code>; none: all of ℤ). Not exported.</p>
 </div>
 </div>
 <div class="md-docstring" id="SymJ.SolutionSet">
 <div class="md-docstring-header">
 <h4 class="md-docstring-binding"><code>SymJ.SolutionSet</code></h4>
-<a class="md-docstring-source" href="https://github.com/jverzani/SymJ.jl/blob/afab9e2d73319230bdccee8a92f9d875c98d191a/src/solveset.jl#L31-L41" title="View source">source</a>
+<a class="md-docstring-source" href="https://github.com/SymJ-jl/SymJ.jl/blob/5a5efacf83f0287344fcb0667e54841ce314d6b8/src/solveset.jl#L31-L41" title="View source">source</a>
 </div>
 <div class="md-docstring-content">
 <div class="md-code-block">
 <button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
 <pre><code class="language-julia">SymJ.SolutionSet</code></pre>
 </div>
-<p>The set <a href="../../reference/solving/#SymJ.solveset-Tuple{Relation, Sym}"><code class="md-code-inline">SymJ.solveset</code></a> gives: the union of finitely many <code class="md-code-inline">points</code>, of the families in <code class="md-code-inline">families</code> (<a href="../../reference/solving/#SymJ.ImageSet"><code class="md-code-inline">SymJ.ImageSet</code></a>), and of the unsolved parts in <code class="md-code-inline">unsolved</code> (<a href="../../reference/solving/#SymJ.ConditionSet"><code class="md-code-inline">SymJ.ConditionSet</code></a>). Supports <code class="md-code-inline">in</code> (for a family not linear in its variable, the variable solved for, or Lambert&#39;s branch found numerically: <code class="md-code-inline">lambertw(1, -1) in {lambertw(1, n) | n ∈ ℤ}</code>), <code class="md-code-inline">isempty</code>, <code class="md-code-inline">∩</code> with an interval set (a family linear in its variable cut to its finitely many members), and <code class="md-code-inline">collect</code> when it is finite. Not exported.</p>
+<p>The set <a href="../../reference/solving/#SymJ.solveset-Tuple{AbstractVector{&lt;:Relation}, Union{Tuple, AbstractVector}}"><code class="md-code-inline">SymJ.solveset</code></a> gives: the union of finitely many <code class="md-code-inline">points</code>, of the families in <code class="md-code-inline">families</code> (<a href="../../reference/solving/#SymJ.ImageSet"><code class="md-code-inline">SymJ.ImageSet</code></a>), and of the unsolved parts in <code class="md-code-inline">unsolved</code> (<a href="../../reference/solving/#SymJ.ConditionSet"><code class="md-code-inline">SymJ.ConditionSet</code></a>). Supports <code class="md-code-inline">in</code> (for a family not linear in its variable, the variable solved for, or Lambert&#39;s branch found numerically: <code class="md-code-inline">lambertw(1, -1) in {lambertw(1, n) | n ∈ ℤ}</code>), <code class="md-code-inline">isempty</code>, <code class="md-code-inline">∩</code> with an interval set (a family linear in its variable cut to its finitely many members), and <code class="md-code-inline">collect</code> when it is finite. Not exported.</p>
+</div>
+</div>
+<div class="md-docstring" id="SymJ.TupleImageSet">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding"><code>SymJ.TupleImageSet</code></h4>
+<a class="md-docstring-source" href="https://github.com/SymJ-jl/SymJ.jl/blob/5a5efacf83f0287344fcb0667e54841ce314d6b8/src/solveset.jl#L902-L908" title="View source">source</a>
+</div>
+<div class="md-docstring-content">
+<div class="md-code-block">
+<button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
+<pre><code class="language-julia">SymJ.TupleImageSet</code></pre>
+</div>
+<p>A family of integer solutions <code class="md-code-inline">{(e₁, …, eₖ) | n, … ∈ ℤ, conditions}</code> from <a href="../../reference/solving/#SymJ.solveset-Tuple{AbstractVector{&lt;:Relation}, Union{Tuple, AbstractVector}}"><code class="md-code-inline">SymJ.solveset</code></a> with <code class="md-code-inline">domain = ℤ</code>: <code class="md-code-inline">exprs</code>, one per unknown, in the bound integer variables <code class="md-code-inline">vars</code>, which satisfy the relations <code class="md-code-inline">conds</code> (none: all of ℤ). Not exported.</p>
+</div>
+</div>
+<div class="md-docstring" id="SymJ.TupleSolutionSet">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding"><code>SymJ.TupleSolutionSet</code></h4>
+<a class="md-docstring-source" href="https://github.com/SymJ-jl/SymJ.jl/blob/5a5efacf83f0287344fcb0667e54841ce314d6b8/src/solveset.jl#L915-L923" title="View source">source</a>
+</div>
+<div class="md-docstring-content">
+<div class="md-code-block">
+<button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
+<pre><code class="language-julia">SymJ.TupleSolutionSet</code></pre>
+</div>
+<p>The integer solutions <a href="../../reference/solving/#SymJ.solveset-Tuple{AbstractVector{&lt;:Relation}, Union{Tuple, AbstractVector}}"><code class="md-code-inline">SymJ.solveset</code></a> gives for equations in the unknowns <code class="md-code-inline">xs</code>: the union of the tuples <code class="md-code-inline">points</code> and the families <code class="md-code-inline">families</code> (<a href="../../reference/solving/#SymJ.TupleImageSet"><code class="md-code-inline">SymJ.TupleImageSet</code></a>). Supports <code class="md-code-inline">in</code> (a tuple, against families with one variable in which some value is linear), <code class="md-code-inline">isempty</code>, and <code class="md-code-inline">collect</code> when it is finite. Not exported.</p>
+</div>
+</div>
+<div class="md-docstring" id="SymJ.solveset-Tuple{AbstractVector{&lt;:Relation}, Union{Tuple, AbstractVector}}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding"><code>SymJ.solveset</code> — <span class="md-docstring-sig">Tuple{AbstractVector{&lt;:Relation}, Union{Tuple, AbstractVector}}</span></h4>
+<a class="md-docstring-source" href="https://github.com/SymJ-jl/SymJ.jl/blob/5a5efacf83f0287344fcb0667e54841ce314d6b8/src/solveset.jl#L934-L948" title="View source">source</a>
+</div>
+<div class="md-docstring-content">
+<div class="md-code-block">
+<button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
+<pre><code class="language-julia">SymJ.solveset(eqs, vars; domain = ℤ, assume = nothing)</code></pre>
+</div>
+<p>The integer solutions of the equations <code class="md-code-inline">eqs</code> (or one equation) in the unknowns <code class="md-code-inline">vars</code>, as a <a href="../../reference/solving/#SymJ.TupleSolutionSet"><code class="md-code-inline">SymJ.TupleSolutionSet</code></a>: points and families over integers <code class="md-code-inline">n, m, …</code>, cut by the facts in <code class="md-code-inline">assume</code> (<code class="md-code-inline">x ≫ 0</code>, <code class="md-code-inline">y ≦ 9</code>) to rays when they bound a family on one side, which <a href="../../reference/solving/#CommonSolve.solve-Tuple{Relation, Sym}"><code class="md-code-inline">solve</code></a> does not write. The equations are those <code class="md-code-inline">solve</code> takes with every unknown in ℤ: linear ones, and polynomial ones of the kinds it lists (Diophantine equations).</p>
+<div class="md-code-block">
+<button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
+<pre><code class="language-julia">SymJ.solveset([x + y ~ 10], [x, y]; assume = (x ≫ 0,))            # {(10 - n, n) | n ∈ ℤ, n ≤ 9}
+SymJ.solveset([x + y ~ 10], [x, y]; assume = (x ≫ 0, y ≫ 0))      # {(1, 9), …, (9, 1)}
+SymJ.solveset([x^2 - 2y^2 ~ 1], [x, y]; assume = (x ≫ 0, y ≫ 0))  # the + family, n ≥ 1</code></pre>
+</div>
 </div>
 </div>
 <div class="md-docstring" id="SymJ.solveset-Tuple{Relation, Sym}">
 <div class="md-docstring-header">
 <h4 class="md-docstring-binding"><code>SymJ.solveset</code> — <span class="md-docstring-sig">Tuple{Relation, Sym}</span></h4>
-<a class="md-docstring-source" href="https://github.com/jverzani/SymJ.jl/blob/afab9e2d73319230bdccee8a92f9d875c98d191a/src/solveset.jl#L53-L83" title="View source">source</a>
+<a class="md-docstring-source" href="https://github.com/SymJ-jl/SymJ.jl/blob/5a5efacf83f0287344fcb0667e54841ce314d6b8/src/solveset.jl#L53-L83" title="View source">source</a>
 </div>
 <div class="md-docstring-content">
 <div class="md-code-block">
@@ -309,7 +354,7 @@ SymJ.solveset(x*exp(x) ~ 1, x; domain = ℂ)   # {lambertw(1, n) | n ∈ ℤ}</c
 <div class="md-docstring" id="SymJ.ChebZeros.cheb_all_zeros-Tuple{Any}">
 <div class="md-docstring-header">
 <h4 class="md-docstring-binding"><code>SymJ.ChebZeros.cheb_all_zeros</code> — <span class="md-docstring-sig">Tuple{Any}</span></h4>
-<a class="md-docstring-source" href="https://github.com/jverzani/SymJ.jl/blob/afab9e2d73319230bdccee8a92f9d875c98d191a/src/chebzeros.jl#L500-L526" title="View source">source</a>
+<a class="md-docstring-source" href="https://github.com/SymJ-jl/SymJ.jl/blob/5a5efacf83f0287344fcb0667e54841ce314d6b8/src/chebzeros.jl#L500-L526" title="View source">source</a>
 </div>
 <div class="md-docstring-content">
 <div class="md-code-block">
@@ -334,7 +379,7 @@ cheb_all_zeros(f; kwargs...)        # whole real line</code></pre>
 <div class="md-docstring" id="SymJ.ChebZeros.cheb_zeros-Tuple{Any}">
 <div class="md-docstring-header">
 <h4 class="md-docstring-binding"><code>SymJ.ChebZeros.cheb_zeros</code> — <span class="md-docstring-sig">Tuple{Any}</span></h4>
-<a class="md-docstring-source" href="https://github.com/jverzani/SymJ.jl/blob/afab9e2d73319230bdccee8a92f9d875c98d191a/src/chebzeros.jl#L299-L335" title="View source">source</a>
+<a class="md-docstring-source" href="https://github.com/SymJ-jl/SymJ.jl/blob/5a5efacf83f0287344fcb0667e54841ce314d6b8/src/chebzeros.jl#L299-L335" title="View source">source</a>
 </div>
 <div class="md-docstring-content">
 <div class="md-code-block">
@@ -391,6 +436,6 @@ cheb_zeros(f; kwargs...)             # whole real line, same as cheb_zeros(f, -I
   <script>hljs.highlightAll();</script>
   <script src="../../siteinfo.js"></script>
   <script src="../../../versions.js"></script>
-  <script src="../../assets/materialdocs.js?v=afde2ad5"></script>
+  <script src="../../assets/materialdocs.js?v=ed5858d5"></script>
 </body>
 </html>
