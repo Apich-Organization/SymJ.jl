@@ -967,6 +967,7 @@ function solveset(eqs::AbstractVector{<:Relation}, vars::Union{AbstractVector,Tu
             (any(u -> _eq(q, u) && _eq(vals[u], u), vs) || occursin(r"^C\d+$", string(q))) || continue
             any(p -> _eq(p, q), params) || push!(params, q)
         end
+        _int_param_order!(params, vs)
         isempty(params) ? push!(pts, Sym[vals[v] for v in vs]) : push!(fams, fam(vals, params, Relation[]))
     end
     for u in coll

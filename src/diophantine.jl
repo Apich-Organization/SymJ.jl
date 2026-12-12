@@ -541,6 +541,14 @@ end
 # family itself when the facts do not cut it; its points) and _IntFam rays, the family
 # with conditions on its parameters. x + y = 10 with x, y > 0 is (1, 9), …, (9, 1); with
 # x > 0 alone, the family with y ≤ 9.
+# a family's parameters in a fixed order: free unknowns as the unknowns are given, then
+# C1, C2, … by number (`_named`'s canonical order differs between Julia versions)
+function _int_param_order!(P::Vector{Sym}, vars::Vector{Sym})
+    key(q) = (i = findfirst(v -> _eq(v, q), vars); i === nothing ?
+              (1, something(tryparse(Int, string(q)[2:end]), typemax(Int)), string(q)) : (0, i, ""))
+    sort!(P; by = key)
+end
+
 function _int_narrow(s::AbstractDict, vars::Vector{Sym}, A)
     asis = Any[s]
     all(v -> get(A.dom, v, _CR) <= _ZR, vars) || return asis
@@ -551,10 +559,11 @@ function _int_narrow(s::AbstractDict, vars::Vector{Sym}, A)
     vals = Dict{Sym,Sym}(v => Sym(get(s, v, v)) for v in vars)
     isfree(q) = any(v -> _eq(q, v) && _eq(vals[v], v), vars) || occursin(r"^C\d+$", string(q))
     P = Sym[]
-    for w in values(vals), q in _named(w)
+    for v in vars, q in _named(vals[v])
         isfree(q) || return asis                       # (another symbol: a parameter)
         any(p -> _eq(p, q), P) || push!(P, q)
     end
+    _int_param_order!(P, vars)
     isempty(P) && return asis
     T = typeof(s)
     point(pt) = T(k => expand(subs(vals[k], (P[i] => Sym(pt[i]) for i in eachindex(P))...)) for k in vars)

@@ -907,7 +907,7 @@ end
     @test isempty(only(ss([x + y ~ 10], [x, y]).families).conds)
     @test only(ss([3x + 5y ~ 100], [x, y]; assume = (x ≫ 0,)).families).conds == [n ≦ 5]
     @test length(ss([y^2 + x ~ 6], [x, y]; assume = (x ≪ 0,)).families) == 2           # |y| ≥ 3
-    @test only(ss([x + y - z ~ 0], [x, y, z]; assume = (x ≫ 0, y ≫ 0)).families).conds == [n - m ≧ 1, m ≧ 1]
+    @test only(ss([x + y - z ~ 0], [x, y, z]; assume = (x ≫ 0, y ≫ 0)).families).conds == [m - n ≧ 1, n ≧ 1]
     @test collect(ss(x^2 ~ 4, x; domain = ℤ)) == [-2, 2]
     # Pell: x² - 2y² = 1 with x, y > 0 is (3 + 2√2)ⁿ for n ≥ 1; the - family has none
     P = ss([x^2 - 2y^2 ~ 1], [x, y]; assume = (x ≫ 0, y ≫ 0))
