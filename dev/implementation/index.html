@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Implementation — SymJ.jl</title>
-  <link rel="stylesheet" href="../assets/materialdocs.css?v=7b854095">
+  <link rel="stylesheet" href="../assets/materialdocs.css?v=d64a7d79">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
   <meta name="title" content="Implementation — SymJ.jl">
   <meta property="og:title" content="Implementation — SymJ.jl">
@@ -225,7 +225,7 @@ end</code></pre>
 <h2 id="Factorization" class="md-heading">Factorization<a href="#Factorization" class="md-heading-anchor" aria-label="Link to this section">#</a></h2>
 <p>Factoring over the rationals starts with the <strong>squarefree decomposition</strong>, by Yun&#39;s algorithm: a few gcds with a derivative separate the factors by multiplicity, and each squarefree part is then factored into irreducibles.</p>
 <p><strong>Univariate polynomials</strong> use the Zassenhaus approach: factor modulo a small prime chosen to keep the number of factors small, lift the factors by Hensel lifting past a bound on the true factors&#39; coefficients, then recombine the lifted factors into true ones, checking each candidate by exact division.</p>
-<p>Recombination by trying subsets is exponential in the number of modular factors, and some irreducible polynomials split into many factors modulo every prime (the Swinnerton-Dyer polynomials). From nine factors on, SymJ uses <strong>van Hoeij&#39;s method</strong>: traces of the lifted factors form a lattice in which the true factors give short vectors, found by lattice reduction (LLL). The reduction is exact, in integers (Cohen&#39;s integral LLL), because a single short vector is taken as proof that the polynomial is irreducible, and floating point could not guarantee that. Keeping it in integers instead of rationals made it 8–13x faster: the degree-64 Swinnerton-Dyer polynomial is shown irreducible in 0.76 s.</p>
+<p>Recombination by trying subsets is exponential in the number of modular factors, and some irreducible polynomials split into many factors modulo every prime (the Swinnerton-Dyer polynomials). From nine factors on, SymJ uses <strong>van Hoeij&#39;s method</strong>: data of the lifted factors form a lattice in which the true factors give short vectors, found by lattice reduction (LLL). The data are the coefficients of the logarithmic derivatives f·g′/g (whose sums over a true factor have computable bounds, small at both ends), fed in one column at a time with only the bits above those bounds (Novocin&#39;s gradual feeding; Hart, van Hoeij and Novocin 2011), and the precision is raised only when the columns run out. The reduction is exact, in integers (Cohen&#39;s integral LLL), because a single short vector is taken as proof that the polynomial is irreducible, and floating point could not guarantee that. The degree-64 Swinnerton-Dyer polynomial is shown irreducible in about 30 ms, and x¹²⁰ − 1, with 39 factors modulo the prime chosen, factors in about 15 ms.</p>
 <p><strong>Multivariate polynomials</strong> use Wang&#39;s extended Zassenhaus method:</p>
 <ul class="md-list-tight">
 <li><p>evaluate all variables but one at a small integer point, chosen so that the univariate image keeps its degree and stays squarefree;</p>
@@ -358,6 +358,6 @@ end</code></pre>
   <script>hljs.highlightAll();</script>
   <script src="../siteinfo.js"></script>
   <script src="../../versions.js"></script>
-  <script src="../assets/materialdocs.js?v=7b854095"></script>
+  <script src="../assets/materialdocs.js?v=d64a7d79"></script>
 </body>
 </html>
