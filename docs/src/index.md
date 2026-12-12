@@ -11,8 +11,8 @@ faster. Expressions are callable, so they can stand in for functions
 in numeric code, and they implement
 [TermInterface](https://github.com/JuliaSymbolics/TermInterface.jl),
 so generic term-rewriting code, such as
-[GruntzLimit](https://github.com/jverzani/GruntzLimit.jl) for limits
-and [RischIntegrate](https://github.com/jverzani/RischIntegrate.jl)
+[GruntzLimit](https://github.com/SymJ-jl/GruntzLimit.jl) for limits
+and [RischIntegrate](https://github.com/SymJ-jl/RischIntegrate.jl)
 for integrals, works on them.
 
 - The tutorial works through the symbolic side of calculus with SymJ, in four pages: [Expressions](tutorial/expressions.md), [Solving](tutorial/solving.md), [Calculus](tutorial/calculus.md) and [Matrices](tutorial/matrices.md).
